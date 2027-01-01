@@ -1,0 +1,19 @@
+name: Release APK
+on:
+  push:
+    paths:
+      - ".github/workflows/release.yml"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode APK
+        run: cat baymax-pet.apk.b64.part* | base64 -d > baymax-pet.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v6.86 baymax-pet.apk --title "大白桌面宠物 v6.86" --notes "免费桌面宠物 Android 版。下载 baymax-pet.apk 安装即可。" || gh release upload v6.86 baymax-pet.apk --clobber
